@@ -32,8 +32,11 @@ from engine.optimizer import ConfigResult, ProjectSpec, load_catalog, optimize_w
 from engine.report import generate_development_report, generate_unit_report
 from engine.soft import SOFT_COST_FRACTION, permit_class, soft_cost, soft_timeline
 from engine.regulatory import toronto_zoning_lookup
+from engine.pickering_data import cached_layer_for_map, layer_geojson, lookup_cached_pickering_zoning, pickering_manifest, search_pickering_addresses, search_pickering_references
 from engine.site import SiteLayout, SiteSpec, place_building, site_plan_svg
 from engine.units import Units
+from engine.parcel import save_lot, get_lot
+from engine.pickering_data import property_context
 
 app = FastAPI(title="EnerZen API")
 
@@ -278,6 +281,20 @@ def zoning_lookup(name: str, latitude: float, longitude: float):
     _validate_location(name)
     if not -90 <= latitude <= 90 or not -180 <= longitude <= 180:
         raise HTTPException(422, "Latitude must be between -90 and 90; longitude must be between -180 and 180.")
+    if is_pickering(name):
+        result = lookup_cached_pickering_zoning(latitude, longitude)
+        if result["status"] not in ("not_loaded", "unavailable"):
+            result["sources"] = pickering_manifest().get("documents", [])
+            return result
+        return {
+            **result,
+            "status": result.get("status", "needs_site_boundary"),
+            "label": "Pickering parcel lookup",
+            "detail": result.get("detail", "Pickering address points identify a property location, not its legal lot boundary. Draw or upload the lot boundary, then confirm zoning in the linked City zoning map and applicable by-law sections."),
+            "source_url": "https://www.pickering.ca/business-building-development/planning-and-development/zoning/",
+            "source_label": "City of Pickering zoning maps, By-law 8149/24, exceptions, and amendments",
+            "sources": pickering_manifest().get("documents", []),
+        }
     if name != "Toronto":
         return {
             "status": "not_available",
@@ -285,6 +302,91 @@ def zoning_lookup(name: str, latitude: float, longitude: float):
             "detail": "Parcel-level zoning lookup is currently available only for Toronto.",
         }
     return toronto_zoning_lookup(latitude, longitude)
+
+
+@app.get("/pickering/manifest")
+def pickering_data_manifest():
+    return pickering_manifest()
+
+
+class PickeringLotIn(BaseModel):
+    address: str = ""
+    coordinates: list[tuple[float, float]]
+    source: str = "User-edited boundary"
+
+
+@app.post("/pickering/lots")
+def create_pickering_lot(req: PickeringLotIn):
+    if len(req.address) > 500 or len(req.source) > 2000:
+        raise HTTPException(422, "Address or source is too long.")
+    try:
+        return save_lot(req.address, req.coordinates, req.source)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@app.get("/pickering/lots/{lot_id}")
+def read_pickering_lot(lot_id: str):
+    try:
+        return get_lot(lot_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(404, "Saved lot not found.") from exc
+
+
+@app.get("/pickering/property")
+def pickering_property(latitude: float, longitude: float):
+    if not 43.7 <= latitude <= 44.2 or not -79.4 <= longitude <= -78.8:
+        raise HTTPException(422, "Select a coordinate in the Pickering study area.")
+    return property_context(latitude, longitude)
+
+
+@app.get("/pickering/references")
+def pickering_reference_search(q: str, limit: int = 8):
+    if not 2 <= len(q.strip()) <= 200:
+        raise HTTPException(422, "Reference search must be between 2 and 200 characters.")
+    if not 1 <= limit <= 20:
+        raise HTTPException(422, "Limit must be between 1 and 20.")
+    return search_pickering_references(q, limit)
+
+
+@app.get("/pickering/search")
+def pickering_address_search(q: str, limit: int = 8):
+    if not 3 <= len(q.strip()) <= 100:
+        raise HTTPException(422, "Address search must be between 3 and 100 characters.")
+    if not 1 <= limit <= 20:
+        raise HTTPException(422, "Limit must be between 1 and 20.")
+    try:
+        return {"results": search_pickering_addresses(q, limit), "source": "City of Pickering address points"}
+    except RuntimeError as exc:
+        raise HTTPException(502, str(exc)) from exc
+
+
+@app.get("/pickering/layers/{service}/{layer}")
+def pickering_layer(service: str, layer: str, west: float | None = None, south: float | None = None,
+                    east: float | None = None, north: float | None = None):
+    coords = (west, south, east, north)
+    if any(value is not None for value in coords):
+        if any(value is None for value in coords):
+            raise HTTPException(422, "Provide west, south, east, and north together.")
+        if west >= east or south >= north:
+            raise HTTPException(422, "Bounding box coordinates are invalid.")
+        bbox = (west, south, east, north)
+    else:
+        bbox = None
+    try:
+        return layer_geojson(f"{service}/{layer}", bbox)
+    except FileNotFoundError as exc:
+        raise HTTPException(404, "This Pickering GIS layer is not in the local cache yet. Run the data sync job.") from exc
+
+
+@app.get("/pickering/map-layers/{service_key}/{layer_id}")
+def pickering_map_layer(service_key: str, layer_id: int, west: float, south: float, east: float, north: float):
+    if west >= east or south >= north:
+        raise HTTPException(422, "Bounding box coordinates are invalid.")
+    try:
+        return cached_layer_for_map(service_key, layer_id, (west, south, east, north))
+    except FileNotFoundError as exc:
+        raise HTTPException(404, "This GIS layer has not been downloaded to the server yet.") from exc
 
 
 @app.get("/catalog")

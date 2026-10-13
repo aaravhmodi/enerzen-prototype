@@ -92,6 +92,30 @@ export default function ProjectForm({
   const [parseError, setParseError] = useState<string | null>(null);
 
   useEffect(() => {
+    const applySavedLot = () => {
+      try {
+        const raw = localStorage.getItem("enerzen.pickeringLot");
+        if (!raw) return;
+        const lot = JSON.parse(raw) as {
+          address?: string; latitude?: number; longitude?: number;
+          lot_width_m?: number; lot_depth_m?: number;
+        };
+        setState((current) => ({
+          ...current,
+          site: {
+            ...current.site,
+            lot_width_m: Number.isFinite(lot.lot_width_m) ? lot.lot_width_m! : current.site.lot_width_m,
+            lot_depth_m: Number.isFinite(lot.lot_depth_m) ? lot.lot_depth_m! : current.site.lot_depth_m,
+            latitude: Number.isFinite(lot.latitude) ? lot.latitude! : current.site.latitude,
+            longitude: Number.isFinite(lot.longitude) ? lot.longitude! : current.site.longitude,
+          },
+        }));
+      } catch {
+        localStorage.removeItem("enerzen.pickeringLot");
+      }
+    };
+    applySavedLot();
+    window.addEventListener("storage", applySavedLot);
     fetchLocations()
       .then(setLocations)
       .catch(() => setLocations([]));
@@ -104,6 +128,7 @@ export default function ProjectForm({
     fetchArchetypes()
       .then(setArchetypes)
       .catch(() => setArchetypes([]));
+    return () => window.removeEventListener("storage", applySavedLot);
   }, []);
 
   const updateSpec = <K extends keyof ProjectSpecInput>(
@@ -420,6 +445,9 @@ export default function ProjectForm({
 
         {step === 1 && (
           <div className="space-y-5">
+            <a href="/pickering" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-900 transition hover:border-emerald-400">
+              Open Pickering Mapbox lot editor ↗
+            </a>
             <LocationInfoPanel
               location={state.spec.location}
               latitude={state.site.latitude}

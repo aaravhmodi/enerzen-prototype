@@ -254,6 +254,24 @@ export default function LocationInfoPanel({
                   ))}
               </div>
             )}
+            {hasZoningCoordinates && zoning?.matches?.length ? (
+              <div className="mt-2 space-y-2 text-[10px] text-amber-900">
+                {zoning.matches.map((match, index) => <div key={`${match.service}-${match.layer}-${index}`} className="rounded-md bg-white/70 p-2">
+                  <p className="font-semibold">{match.service} · {match.layer}</p>
+                  <div className="mt-1 grid grid-cols-2 gap-x-2 gap-y-1">
+                    {Object.entries(match.attributes ?? {}).map(([key, value]) => <div key={key}>
+                      <span className="text-amber-600">{key.replaceAll("_", " ")}</span><br /><strong>{value}</strong>
+                    </div>)}
+                  </div>
+                  {match.source_url && <a href={match.source_url} target="_blank" rel="noreferrer" className="mt-1 inline-block underline">GIS layer source ↗</a>}
+                </div>)}
+              </div>
+            ) : null}
+            {hasZoningCoordinates && zoning?.bylaw_references?.length ? (
+              <div className="mt-2 text-[10px] leading-4 text-amber-900">
+                <span className="font-semibold">By-law references to review: </span>{zoning.bylaw_references.join(" · ")}
+              </div>
+            ) : null}
             {(zoningSource ?? detail.regulatory_intelligence.source_url) && (
               <a
                 className="mt-1 inline-block text-[10px] font-medium text-amber-700 underline"

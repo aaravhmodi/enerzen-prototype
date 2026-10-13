@@ -8,6 +8,13 @@ Takes a building project's specifications and returns the best combination of wa
 
 An OpenAI integration (`engine/ai.py`) lets users describe a project in plain language and get a pre-filled spec, and can generate an illustrative concept rendering of the site plan alongside the authoritative technical diagram.
 
+The Pickering pilot also includes a Mapbox site explorer at `/pickering`. It
+searches City address points, supports drawing and editing a candidate lot,
+shows cached feature layers from the public GIS catalog, and provides source-linked by-law text
+search. The user-drawn polygon is saved in the browser; current site fit still
+uses the polygon's estimated rectangular bounds. This is planning context, not
+a zoning determination or survey.
+
 ## Run locally
 
 **Backend (engine + API)**
@@ -44,6 +51,11 @@ docker compose up -d --build
 ```
 
 The web app is at `http://<TAILSCALE_IP>:3000` and the API at `http://<TAILSCALE_IP>:8001`. The web app is built against that API address, and the API allows it through `CORS_ORIGINS`.
+
+The first Pickering GIS/document archive can be downloaded into the persistent
+Docker volume by running `docker compose run --rm pickering-sync` on the server.
+Set `NEXT_PUBLIC_MAPBOX_TOKEN` in the server's `.env` before building the web
+container to enable the interactive map.
 
 ## Structure
 

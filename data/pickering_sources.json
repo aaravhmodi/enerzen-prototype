@@ -1,0 +1,179 @@
+{
+  "municipality": "Pickering",
+  "license": "Source-specific terms apply; retain each service copyright and original document source.",
+  "gis_service_catalog": "https://maps.pickering.ca/arcgisinter/rest/services/public?f=pjson",
+  "external_arcgis_apps": [
+    {
+      "name": "Pickering zoning map experience",
+      "item_id": "37f1866d1848461a80ed133d43236774",
+      "portal": "https://www.arcgis.com"
+    },
+    {
+      "name": "Pickering interactive zoning map (legacy app)",
+      "item_id": "2f182e2c4c764320a74a7f8cff2d4a51",
+      "portal": "https://wspcanada.maps.arcgis.com"
+    }
+  ],
+  "gis_services": [
+    {
+      "name": "Pickering_Zoning",
+      "url": "https://services7.arcgis.com/TuQ8KXxdnKZCJwrs/arcgis/rest/services/Pickering_Zoning/FeatureServer",
+      "layers": [
+        1
+      ]
+    },
+    {
+      "name": "Pickering_Parcel_Fabric",
+      "url": "https://services7.arcgis.com/TuQ8KXxdnKZCJwrs/arcgis/rest/services/Pickering_Parcel_Fabric/FeatureServer",
+      "layers": [
+        1
+      ]
+    },
+    {
+      "name": "Pickering_Special_Areas",
+      "url": "https://services7.arcgis.com/TuQ8KXxdnKZCJwrs/arcgis/rest/services/Pickering_Special_Areas/FeatureServer",
+      "layers": [
+        1
+      ]
+    },
+    {
+      "name": "Pickering_PMTSA_Boundary",
+      "url": "https://services7.arcgis.com/TuQ8KXxdnKZCJwrs/arcgis/rest/services/Pickering_PMTSA_Boundary/FeatureServer",
+      "layers": [
+        1
+      ]
+    },
+    {
+      "name": "Pickering_Active_Frontages",
+      "url": "https://services7.arcgis.com/TuQ8KXxdnKZCJwrs/arcgis/rest/services/Pickering_Active_Frontages/FeatureServer",
+      "layers": [
+        1
+      ]
+    },
+    {
+      "name": "Pickering_Maximum_Building_Height",
+      "url": "https://services7.arcgis.com/TuQ8KXxdnKZCJwrs/arcgis/rest/services/Pickering_Maximum_Building_Height/FeatureServer",
+      "layers": [
+        1
+      ]
+    },
+    {
+      "name": "Pickering_Min_Building_Height",
+      "url": "https://services7.arcgis.com/TuQ8KXxdnKZCJwrs/arcgis/rest/services/Pickering_Min_Building_Height/FeatureServer",
+      "layers": [
+        1
+      ]
+    },
+    {
+      "name": "Pickering_Min_Floor_Space_Index",
+      "url": "https://services7.arcgis.com/TuQ8KXxdnKZCJwrs/arcgis/rest/services/Pickering_Min_Floor_Space_Index/FeatureServer",
+      "layers": [
+        1
+      ]
+    },
+    {
+      "name": "Pickering_ORM_Highly_Vuln_Aquifers",
+      "url": "https://services7.arcgis.com/TuQ8KXxdnKZCJwrs/arcgis/rest/services/Pickering_ORM_Highly_Vuln_Aquifers/FeatureServer",
+      "layers": [
+        1
+      ]
+    },
+    {
+      "name": "Pickering_Minister_Zoning_Orders",
+      "url": "https://services7.arcgis.com/TuQ8KXxdnKZCJwrs/arcgis/rest/services/Pickering_Minister_Zoning_Orders/FeatureServer",
+      "layers": [
+        1
+      ]
+    },
+    {
+      "name": "Pickering_Duffin_Creek_Water_Pollution_Control_Plant",
+      "url": "https://services7.arcgis.com/TuQ8KXxdnKZCJwrs/arcgis/rest/services/Pickering_Duffin_Creek_Water_Pollution_Control_Plant/FeatureServer",
+      "layers": [
+        1
+      ]
+    },
+    {
+      "name": "Pickering_Conservation_Authority_Regulated_Area",
+      "url": "https://services7.arcgis.com/TuQ8KXxdnKZCJwrs/arcgis/rest/services/Pickering_Conservation_Authority_Regulated_Area/FeatureServer",
+      "layers": [
+        1
+      ]
+    },
+    {
+      "name": "Pickering_ORM_Conservation_Plan_Area",
+      "url": "https://services7.arcgis.com/TuQ8KXxdnKZCJwrs/arcgis/rest/services/Pickering_ORM_Conservation_Plan_Area/FeatureServer",
+      "layers": [
+        1
+      ]
+    },
+    {
+      "name": "Pickering_Boundary",
+      "url": "https://services7.arcgis.com/TuQ8KXxdnKZCJwrs/arcgis/rest/services/Pickering_Boundary/FeatureServer",
+      "layers": [
+        1
+      ]
+    },
+    {
+      "name": "Pickering Open Data",
+      "url": "https://maps.pickering.ca/arcgisinter/rest/services/public/OpenData/MapServer",
+      "layers": "all"
+    },
+    {
+      "name": "Pickering General Public Map",
+      "url": "https://maps.pickering.ca/arcgisinter/rest/services/public/General_Map_Public/MapServer",
+      "layers": "all"
+    },
+    {
+      "name": "Official Plan Edition 9 Schedule I",
+      "url": "https://maps.pickering.ca/arcgisinter/rest/services/public/OP9_ScheduleI_Landuse/MapServer",
+      "layers": "all"
+    },
+    {
+      "name": "Official Plan Edition 9 Natural Heritage System",
+      "url": "https://maps.pickering.ca/arcgisinter/rest/services/public/OP9_ScheduleIIIA_NHS/MapServer",
+      "layers": "all"
+    },
+    {
+      "name": "Official Plan Edition 9 Vulnerable Areas",
+      "url": "https://maps.pickering.ca/arcgisinter/rest/services/public/OP9_ScheduleIIIF_VulnerableAreas/MapServer",
+      "layers": "all"
+    }
+  ],
+  "documents": [
+    {
+      "name": "Consolidated Zoning By-law 8149/24",
+      "url": "https://corporate.pickering.ca/WebLink/DocView.aspx?dbid=1&id=258309&repo=PICKERING",
+      "kind": "municipal-document"
+    },
+    {
+      "name": "City zoning guidance, current amendments, and application requirements",
+      "url": "https://www.pickering.ca/business-building-development/planning-and-development/zoning/",
+      "kind": "municipal-webpage"
+    },
+    {
+      "name": "Pickering Official Plan Edition 9",
+      "url": "https://www.pickering.ca/business-building-development/planning-and-development/official-plan/",
+      "kind": "municipal-webpage"
+    },
+    {
+      "name": "Site Plan Approval requirements",
+      "url": "https://www.pickering.ca/business-building-development/planning-and-development/site-plan-approval/",
+      "kind": "municipal-webpage"
+    },
+    {
+      "name": "City-owned zoning map application",
+      "url": "https://experience.arcgis.com/experience/37f1866d1848461a80ed133d43236774/page/Page?views=Legend",
+      "kind": "interactive-map"
+    },
+    {
+      "name": "Pickering municipal records and by-law index (provided link)",
+      "url": "https://corporate.pickering.ca/WebLink/Browse.aspx?id=262305&dbid=0&repo=PICKERING&cr=1",
+      "kind": "municipal-records-index"
+    }
+  ],
+  "notes": [
+    "Parcel Fabric is available through the City-linked Pickering web map. GIS boundaries are reference geometry; survey confirmation is needed for final plans.",
+    "The official interactive zoning map and by-law schedules remain authoritative. Preserve zone and exception references as citations; do not infer legal compliance from basemap geometry.",
+    "Preserve retrieval timestamps, record counts, source URLs and service copyright with every snapshot."
+  ]
+}

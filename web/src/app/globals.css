@@ -1,9 +1,24 @@
 @import "tailwindcss";
 @import "./experience.css";
+@import "mapbox-gl/dist/mapbox-gl.css";
 
 :root {
   --background: #faf9f7;
   --foreground: #27252c;
+}
+
+.lot-vertex-handle {
+  width: 15px;
+  height: 15px;
+  border: 2px solid #326b4e;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 1px 5px rgb(20 35 25 / 35%);
+  cursor: grab;
+}
+
+.lot-vertex-handle:active {
+  cursor: grabbing;
 }
 
 @theme inline {

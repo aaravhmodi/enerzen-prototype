@@ -176,7 +176,7 @@ export async function fetchLocationDetail(name: string): Promise<LocationDetail>
 }
 
 export type ZoningLookup = {
-  status: "available" | "not_found" | "unavailable" | "not_available";
+  status: "available" | "not_found" | "unavailable" | "not_available" | "point_match" | "not_loaded" | "no_match" | "needs_site_boundary";
   label: string;
   detail: string;
   parcel?: {
@@ -188,6 +188,8 @@ export type ZoningLookup = {
     lot_coverage?: string | null;
     conversion?: string | null;
   };
+  matches?: { service?: string; layer?: string; source_url?: string; attributes?: Record<string, string | number | null> }[];
+  bylaw_references?: string[];
   source_url?: string;
   source_label?: string;
 };

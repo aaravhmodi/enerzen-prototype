@@ -59,6 +59,22 @@ export default function DevForm({
   >([]);
 
   useEffect(() => {
+    const applySavedLot = () => {
+      try {
+        const raw = localStorage.getItem("enerzen.pickeringLot");
+        if (!raw) return;
+        const lot = JSON.parse(raw) as { lot_width_m?: number; lot_depth_m?: number };
+        setState((current) => ({
+          ...current,
+          lot_width_m: Number.isFinite(lot.lot_width_m) ? lot.lot_width_m! : current.lot_width_m,
+          lot_depth_m: Number.isFinite(lot.lot_depth_m) ? lot.lot_depth_m! : current.lot_depth_m,
+        }));
+      } catch {
+        localStorage.removeItem("enerzen.pickeringLot");
+      }
+    };
+    applySavedLot();
+    window.addEventListener("storage", applySavedLot);
     fetchLocations()
       .then(setLocations)
       .catch(() => setLocations([]));
@@ -68,6 +84,7 @@ export default function DevForm({
     fetchCatalog()
       .then((catalog) => setMechanicalOptions(catalog.mechanical))
       .catch(() => setMechanicalOptions([]));
+    return () => window.removeEventListener("storage", applySavedLot);
   }, []);
 
   // Mirrors engine/dev_optimizer.excluded_types so the brief shows what the
@@ -249,6 +266,9 @@ export default function DevForm({
                 concept.
               </p>
             </div>
+            <a href="/pickering" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-900 transition hover:border-emerald-400">
+              Open Pickering Mapbox lot editor ↗
+            </a>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label={`Lot width (E–W, ${u.lengthUnit})`}>
                 <input

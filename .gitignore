@@ -3,6 +3,9 @@ __pycache__/
 *.pyo
 streamlit.log
 .env
+data/pickering_cache/
+*.out.log
+*.err.log
 
 # Generated docs — rebuild with: python docs/generate_pdf.py
 *.pdf

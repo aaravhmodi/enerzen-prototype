@@ -66,18 +66,20 @@ validated statistic.
 
 **Site placement is rule-based, not a planning-compliance check.** The
 placement engine (section 14) applies passive-solar siting heuristics and the
-lot dimensions/setbacks the user supplies; it does not consult municipal
-zoning bylaws, real parcel geometry, easements, tree cover or grading, and its
-output is not a substitute for a survey or a site plan approval. No suitable
-open dataset pairing real parcel geometry with energy-efficient siting
-outcomes was found during development (see the project's site-plan research
-notes), so this section's rules are derived from published passive-solar
-design guidance rather than fitted to Ontario-specific data.
+lot dimensions/setbacks the user supplies; it does not determine zoning
+compliance, easements, tree constraints or grading. The Pickering map editor
+accepts a user-drawn lot, but the current site-plan engine uses its estimated
+width/depth bounding box. The outline is not a survey and the output is not a
+site plan approval.
 
-**Pickering data is city-wide context, not a site review.** The pilot snapshot
-(section 5.3) adds municipal inventories and a small multifamily energy
-benchmark. No pilot parcel is selected, so zoning, setbacks and permitted uses
-are not checked.
+**Pickering parcel boundaries and zoning remain unverified.** City address
+points locate municipal addresses but do not define legal lots. The public
+OpenData parcel-boundary layer is a citywide clip boundary, not individual
+cadastre. The app exposes the official zoning map and by-law source links and
+can search archived municipal text for references. If the public map app's
+zoning polygons are downloadable, it reports a preliminary point match and the
+returned zone fields; it does not confirm the full drawn parcel or certify
+compliance. See section 5.3.
 
 ---
 
@@ -542,19 +544,29 @@ slope, species/grade, product capacity and deflection still require an engineer.
 
 ### 5.3 Municipal context (Pickering pilot)
 
-Sources: `engine/municipal.py`, `data/pickering.json`,
-`scripts/import_pickering.py`
+Sources: `engine/municipal.py`, `engine/pickering_data.py`,
+`data/pickering.json`, `data/pickering_sources.json`,
+`scripts/import_pickering.py`, `scripts/sync_pickering_data.py`, and the
+`/pickering` Mapbox explorer.
 
-The pilot is in Pickering, Ontario, and no parcel has been selected yet. Picking
-Pickering (or Pickering (Dunbarton)) attaches a versioned, city-wide snapshot
-to the location detail. It does **not** feed any calculation. It is shown as
-context only.
+The pilot is in Pickering, Ontario. The original citywide snapshot remains
+available in the location detail. A server-side sync job inventories
+Pickering's public ArcGIS services and caches queryable feature layers as
+GeoJSON, including address points, buildings, parks, development records, and
+Official Plan schedules. It also archives planning documents linked from the
+City's zoning page. Aerial photo services are excluded.
+Every cached source records its URL, retrieval time, feature count, and service
+metadata. The cache is stored in the persistent `enerzen-pickering-data`
+Docker volume and refreshed with `docker compose run --rm pickering-sync`.
 
-- **City inventories** — counts of building footprints, parks,
-  neighbourhoods and residential development records, from the City of
-  Pickering open-data GIS service. The service's parcel-boundary layer returns
-  a single feature, so it is not treated as lot geometry; lot dimensions and
-  setbacks remain user assumptions.
+- **City inventories and map layers** — the snapshot counts building
+  footprints, parks, neighbourhoods and residential development records. The
+  full sync also caches queryable feature layers discovered in the public GIS
+  catalog. Address
+  search uses Pickering's municipal address points. These points locate an
+  address, not a legal parcel. The public parcel-boundary layer returns a
+  single citywide feature, so there is no authoritative lot polygon in the
+  public service.
 - **Multifamily energy benchmark** — Pickering rows of the Ontario 2024
   Energy and Water Reporting and Benchmarking (EWRB) dataset, property type
   "Multifamily Housing", using weather-normalized site EUI (`WN_Site_EUI1`,
@@ -562,11 +574,29 @@ context only.
   median is about 188 kWh/m2/yr (P25 150, P75 272). These are self-reported
   large buildings, so the figure is a local reference point, not a calibration
   or a target for new low-rise homes.
-- **Zoning** — not looked up. Zoning status is reported as `not_checked` until a
-  parcel is chosen and checked against Pickering's zoning by-laws.
+- **Zoning sources** — the app links Pickering Zoning By-law 8149/24, its
+  Schedule 1, exception zones, current amendment list, Official Plan Edition 9,
+  and site-plan guidance. It archives documents linked from the City's zoning
+  page and indexes extractable HTML/PDF text. Keyword retrieval returns the
+  source URL plus by-law and section-number candidates found in the excerpt.
+  If the City or linked ArcGIS app exposes zoning polygons, a selected map point
+  can return a preliminary zone-field match with its GIS service URL. The user
+  must still check the City's interactive zoning map for the full lot, holding
+  symbol, overlays, and exception. If no polygon layer is available, the app
+  reports that state and links to the City map. Legacy areas may require a City
+  zoning request.
+- **Editable lot** — `/pickering` uses Mapbox GL to show the address point and
+  cached municipal GIS overlays. Users draw and drag lot corners. The editor
+  stores the boundary in browser local storage and transfers estimated width,
+  depth, and centroid to the project form. Current building fit checks and
+  generated plans still use a rectangular bounding box, not the drawn polygon.
 
-The snapshot is refreshed by running `scripts/import_pickering.py`, which
-prints the new JSON for review before `data/pickering.json` is replaced.
+The benchmark snapshot is refreshed by running `scripts/import_pickering.py`,
+which prints JSON for review. The larger server cache is refreshed with
+`docker compose run --rm pickering-sync`; it writes its manifest and data to
+the persistent Docker volume. The cache is source material for planning
+context, not an official City zoning determination. Mapbox requires a public
+browser token in `NEXT_PUBLIC_MAPBOX_TOKEN` at build time.
 
 ---
 
