@@ -20,6 +20,12 @@ An optimization engine for EnerZen's prefabricated high-performance housing syst
 
 </div>
 
+## Architecture diagram
+
+[![Architecture diagram of aaravhmodi/enerzen-prototype](https://gitdiagram.com/aaravhmodi/enerzen-prototype/diagram.png)](https://gitdiagram.com/aaravhmodi/enerzen-prototype)
+
+Drawn from the code by [GitDiagram](https://gitdiagram.com/aaravhmodi/enerzen-prototype). Click the picture to explore it.
+
 ## What it does
 
 Takes a building project's specifications and returns the best combination of wall panels, floor cassettes, and roof cassettes from EnerZen's assembly catalog — optimized across construction cost, build time, embodied carbon, and operational energy simultaneously. It also computes a passive-solar-optimized **site plan**: where the building and driveway sit on a given lot, respecting setbacks and maximizing solar gain for the fixed building orientation.
