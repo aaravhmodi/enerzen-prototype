@@ -20,12 +20,6 @@ An optimization engine for EnerZen's prefabricated high-performance housing syst
 
 </div>
 
-## Architecture diagram
-
-[![Architecture diagram of aaravhmodi/enerzen-prototype](https://gitdiagram.com/aaravhmodi/enerzen-prototype/diagram.png)](https://gitdiagram.com/aaravhmodi/enerzen-prototype)
-
-Drawn from the code by [GitDiagram](https://gitdiagram.com/aaravhmodi/enerzen-prototype). Click the picture to explore it.
-
 ## What it does
 
 Takes a building project's specifications and returns the best combination of wall panels, floor cassettes, and roof cassettes from EnerZen's assembly catalog — optimized across construction cost, build time, embodied carbon, and operational energy simultaneously. It also computes a passive-solar-optimized **site plan**: where the building and driveway sit on a given lot, respecting setbacks and maximizing solar gain for the fixed building orientation.
@@ -211,4 +205,98 @@ docs/
   generate_pdf.py   # METHODOLOGY.md -> EnerZen_Methodology.pdf
 tests/
   test_site.py    # Unit tests for the site placement engine
+```
+
+<!-- architecture-diagram -->
+### Architecture diagram
+
+```mermaid
+flowchart TD
+
+subgraph group_web_wizard["Web wizard"]
+  node_dev_site_planner["Dev site planner<br/>[page.tsx]"]
+  node_dev_form["Dev form<br/>[DevForm.tsx]"]
+  node_lot_picker["Lot picker<br/>[LotPicker.tsx]"]
+  node_zoning_review["Zoning review<br/>[ZoningReview.tsx]"]
+  node_api_client["API client<br/>[api.ts]"]
+  node_zoning_lookup["Zoning lookup<br/>[zoning.ts]"]
+end
+
+subgraph group_api["API"]
+  node_fastapi_service["FastAPI service<br/>[main.py]"]
+  node_free_form_spec_parser["Free-form spec parser<br/>[ai.py]"]
+  node_request_queue["Request queue<br/>[request_queue.py]"]
+end
+
+subgraph group_site_and_rules["Site and rules"]
+  node_pickering_zoning["Pickering zoning"]
+  node_lot_rules["Lot rules<br/>[lot_rules.py]"]
+  node_site_model["Site model<br/>[site.py]"]
+  node_multi_site_planner["Multi-site planner<br/>[multi_site.py]"]
+end
+
+subgraph group_optimization["Optimization"]
+  node_assembly_optimizer["Assembly optimizer<br/>[optimizer.py]"]
+  node_dev_mix_optimizer["Dev mix optimizer<br/>[dev_optimizer.py]"]
+  node_cost_model["Cost model<br/>[cost.py]"]
+  node_energy_simulator["Energy simulator<br/>[simulator.py]"]
+end
+
+subgraph group_output["Output"]
+  node_report_renderer["Report renderer<br/>[report.py]"]
+  node_svg_kit["SVG kit<br/>[svg_kit.py]"]
+end
+
+node_homeowner(("Homeowner"))
+
+node_homeowner -->|"enters project brief"| node_dev_site_planner
+node_dev_site_planner -->|"submits specs"| node_api_client
+node_api_client -->|"requests optimization"| node_fastapi_service
+node_fastapi_service -->|"parses free text"| node_free_form_spec_parser
+node_fastapi_service -->|"resolves zoning"| node_pickering_zoning
+node_fastapi_service -->|"optimizes assemblies"| node_assembly_optimizer
+node_assembly_optimizer -->|"prices assemblies"| node_cost_model
+node_fastapi_service -->|"evaluates dev mixes"| node_dev_mix_optimizer
+node_fastapi_service -->|"renders report"| node_report_renderer
+node_multi_site_planner -->|"uses"| node_svg_kit
+node_lot_picker -->|"uses"| node_zoning_lookup
+node_site_model -->|"uses"| node_svg_kit
+node_pickering_zoning -->|"uses"| node_lot_rules
+node_zoning_review -->|"uses"| node_zoning_lookup
+node_assembly_optimizer -->|"uses"| node_energy_simulator
+node_dev_form -->|"uses"| node_api_client
+node_fastapi_service -->|"uses"| node_request_queue
+
+click node_dev_site_planner "https://github.com/aaravhmodi/enerzen-prototype/blob/main/web/src/app/page.tsx"
+click node_dev_form "https://github.com/aaravhmodi/enerzen-prototype/blob/main/web/src/components/DevForm.tsx"
+click node_lot_picker "https://github.com/aaravhmodi/enerzen-prototype/blob/main/web/src/components/LotPicker.tsx"
+click node_zoning_review "https://github.com/aaravhmodi/enerzen-prototype/blob/main/web/src/components/ZoningReview.tsx"
+click node_api_client "https://github.com/aaravhmodi/enerzen-prototype/blob/main/web/src/lib/api.ts"
+click node_zoning_lookup "https://github.com/aaravhmodi/enerzen-prototype/blob/main/web/src/lib/zoning.ts"
+click node_fastapi_service "https://github.com/aaravhmodi/enerzen-prototype/blob/main/api/main.py"
+click node_free_form_spec_parser "https://github.com/aaravhmodi/enerzen-prototype/blob/main/engine/ai.py"
+click node_request_queue "https://github.com/aaravhmodi/enerzen-prototype/blob/main/api/request_queue.py"
+click node_pickering_zoning "https://github.com/aaravhmodi/enerzen-prototype/blob/main/engine/pickering_zoning.py"
+click node_lot_rules "https://github.com/aaravhmodi/enerzen-prototype/blob/main/engine/lot_rules.py"
+click node_site_model "https://github.com/aaravhmodi/enerzen-prototype/blob/main/engine/site.py"
+click node_multi_site_planner "https://github.com/aaravhmodi/enerzen-prototype/blob/main/engine/multi_site.py"
+click node_assembly_optimizer "https://github.com/aaravhmodi/enerzen-prototype/blob/main/engine/optimizer.py"
+click node_dev_mix_optimizer "https://github.com/aaravhmodi/enerzen-prototype/blob/main/engine/dev_optimizer.py"
+click node_cost_model "https://github.com/aaravhmodi/enerzen-prototype/blob/main/engine/cost.py"
+click node_energy_simulator "https://github.com/aaravhmodi/enerzen-prototype/blob/main/engine/simulator.py"
+click node_report_renderer "https://github.com/aaravhmodi/enerzen-prototype/blob/main/engine/report.py"
+click node_svg_kit "https://github.com/aaravhmodi/enerzen-prototype/blob/main/engine/svg_kit.py"
+
+classDef toneNeutral fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a
+classDef toneBlue fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#172554
+classDef toneAmber fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#78350f
+classDef toneMint fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#14532d
+classDef toneRose fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#881337
+classDef toneIndigo fill:#e0e7ff,stroke:#4f46e5,stroke-width:1.5px,color:#312e81
+classDef toneTeal fill:#ccfbf1,stroke:#0f766e,stroke-width:1.5px,color:#134e4a
+class node_dev_site_planner,node_dev_form,node_lot_picker,node_zoning_review,node_api_client,node_zoning_lookup toneBlue
+class node_fastapi_service,node_free_form_spec_parser,node_request_queue toneAmber
+class node_pickering_zoning,node_lot_rules,node_site_model,node_multi_site_planner toneMint
+class node_assembly_optimizer,node_dev_mix_optimizer,node_cost_model,node_energy_simulator toneRose
+class node_report_renderer,node_svg_kit,node_homeowner toneIndigo
 ```
